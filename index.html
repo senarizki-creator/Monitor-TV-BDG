@@ -29,11 +29,18 @@
 * { box-sizing: border-box; }
 
 /* LAYOUT MENGIKUTI UKURAN LAYAR TV DENGAN PADDING 3MM */
-html, body {
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
   margin: 0;
   padding: 3mm;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   box-sizing: border-box;
   background: var(--bg);
   color: var(--ink);
@@ -174,7 +181,7 @@ main {
   flex: 1.15;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 10px;
 }
 
@@ -182,13 +189,14 @@ main {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 14px 18px;
+  padding: 10px 14px;
   border-top: 5px solid var(--red);
   box-shadow: 0 6px 18px rgba(0,0,0,0.3);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  min-height: 0;
   height: 100%;
 }
 .stall-card.free {
@@ -232,7 +240,7 @@ main {
   justify-content: center;
 }
 .stall-body .q-num {
-  font: 800 clamp(44px, 5.5vw, 72px)/1 'Barlow Condensed', sans-serif;
+  font: 800 clamp(36px, 4.5vw, 64px)/1 'Barlow Condensed', sans-serif;
   color: #fff;
   letter-spacing: -0.5px;
 }
@@ -297,12 +305,16 @@ main {
   flex: 0.85;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
-@media (max-width: 950px) {
-  .layout-cols { grid-template-columns: 1fr; }
+@media (max-width: 1200px) {
+  .layout-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 750px) {
+  .layout-cols { grid-template-columns: minmax(0, 1fr); }
 }
 
 
@@ -387,19 +399,19 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* FBB & DONE LIST STYLING & INFINITE CONTINUOUS AUTO-SCROLL (MUTER-MUTER TERUS) */
-.fbb-list, .done-list {
+/* WIP, FBB & DONE LIST STYLING & INFINITE CONTINUOUS AUTO-SCROLL (MUTER-MUTER TERUS) */
+.wip-list, .fbb-list, .done-list {
   flex: 1;
   min-height: 0;
   overflow-y: hidden;
   padding-right: 2px;
   position: relative;
 }
-.fbb-list:hover, .done-list:hover {
+.wip-list:hover, .fbb-list:hover, .done-list:hover {
   overflow-y: auto;
 }
-.fbb-list::-webkit-scrollbar, .done-list::-webkit-scrollbar { width: 4px; }
-.fbb-list::-webkit-scrollbar-thumb, .done-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.wip-list::-webkit-scrollbar, .fbb-list::-webkit-scrollbar, .done-list::-webkit-scrollbar { width: 4px; }
+.wip-list::-webkit-scrollbar-thumb, .fbb-list::-webkit-scrollbar-thumb, .done-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
 
 .ticker-wrap {
   display: flex;
@@ -422,7 +434,7 @@ main {
   flex: 1;
 }
 
-.fbb-item, .done-item {
+.wip-item, .fbb-item, .done-item {
   background: var(--card-sub);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -435,6 +447,9 @@ main {
   min-height: 66px;
   box-sizing: border-box;
 }
+.wip-item {
+  border-left: 4px solid #A855F7;
+}
 .fbb-item {
   border-left: 4px solid #D97706;
 }
@@ -442,11 +457,12 @@ main {
   border-left: 4px solid var(--ok);
 }
 
-.fbb-no, .done-no {
+.wip-no, .fbb-no, .done-no {
   font: 800 clamp(20px, 2vw, 24px)/1 'Barlow Condensed', sans-serif;
   min-width: 52px;
   flex-shrink: 0;
 }
+.wip-no { color: #C084FC; }
 .fbb-no { color: #FBBF24; }
 .done-no { color: #4ADE80; }
 
@@ -482,13 +498,14 @@ main {
   text-overflow: ellipsis;
 }
 
-.fbb-time, .done-time {
+.wip-time, .fbb-time, .done-time {
   font: 700 13px 'Barlow Condensed', sans-serif;
   text-align: right;
   white-space: nowrap;
   flex-shrink: 0;
   min-width: 80px;
 }
+.wip-time { color: #D8B4FE; }
 .fbb-time { color: #FCD34D; }
 .done-time { color: #86EFAC; }
 
@@ -607,7 +624,6 @@ main {
     
     <div class="controls">
       <div class="clk" id="clk">--:--:--</div>
-      <button class="btn-icon" onclick="toggleAudio()" id="btnAudio" title="Nyalakan/Matikan Audio">🔊 Suara</button>
       <button class="btn-icon" onclick="toggleFullscreen()" title="Layar Penuh (F11)">⛶ Layar Penuh</button>
     </div>
   </header>
@@ -629,6 +645,17 @@ main {
         </div>
         <div class="wait-grid" id="waitGrid">
           <div class="empty-state">Tidak ada antrian menunggu</div>
+        </div>
+      </div>
+
+      <!-- KOTAK DAFTAR WIP (WORK IN PROGRESS) -->
+      <div class="section-card" style="border-top: 3px solid #A855F7;">
+        <div class="section-title">
+          <h2 style="color:#C084FC">🛠️ WIP</h2>
+          <span class="badge-count" id="countWip" style="border-color:#A855F7;color:#C084FC">0 Unit</span>
+        </div>
+        <div class="wip-list" id="wipList">
+          <div class="empty-state">Tidak ada unit WIP</div>
         </div>
       </div>
 
@@ -705,7 +732,6 @@ let siteStalls = JSON.parse(localStorage.getItem("sq_site_stalls") || '{"BDG":2}
 localStorage.setItem("sq_tv_site", "BDG");
 localStorage.setItem("sq_active_site", "BDG");
 
-let audioEnabled = true;
 let isPulling = false;
 
 /* ================= HELPER FUNGSI ================= */
@@ -764,336 +790,10 @@ function selectSite(s) {
   const u = new URL(window.location);
   u.searchParams.set("site", activeSite);
   try { window.history.replaceState({}, "", u); } catch(e) {}
-  
-  // Reset pelacak status cabang sebelumnya agar tidak membunyikan data lama cabang baru
-  prevRecordsState.clear();
-  isFirstInit = true;
-
   updateSiteBadgeUI();
   closeSiteModal();
   render();
   fetchData();
-}
-
-/* ================= AUDIO & SUARA PENGUMUMAN TV (NADA MELODI + SUARA CEWEK) ================= */
-let audioCtx = null;
-
-// Membuka kunci AudioContext & Web Speech pada Android TV / Chrome
-function unlockAudio() {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.resume();
-      const dummy = new SpeechSynthesisUtterance("");
-      window.speechSynthesis.speak(dummy);
-    }
-  } catch(e) {}
-}
-
-["click", "keydown", "touchstart", "pointerdown"].forEach(evt => {
-  document.addEventListener(evt, unlockAudio, { once: true });
-});
-
-// Preload daftar voice ketika tersedia di browser
-if ("speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    getFemaleIndonesianVoice();
-  };
-}
-
-// 1. NADA CHIME KHAS BANDARA (Web Audio API)
-// Alunan 3 nada bel khas pengumuman bandara (D5 -> F#5 -> A5) yang jernih, tegas, dan elegan
-function playChimeMelody() {
-  return new Promise(resolve => {
-    if (!audioEnabled) return resolve();
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-
-      const now = audioCtx.currentTime;
-      // Melodi 3 nada bel bandara internasional (Ting - Nong - Ning)
-      const notes = [
-        { freq: 587.33, start: 0.00, dur: 0.30 }, // D5
-        { freq: 739.99, start: 0.22, dur: 0.30 }, // F#5
-        { freq: 880.00, start: 0.44, dur: 0.65 }  // A5
-      ];
-
-      notes.forEach(n => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(n.freq, now + n.start);
-
-        // Karakteristik bel bandara: ketukan awal jernih (attack cepat) lalu dengung memudar halus
-        gain.gain.setValueAtTime(0.0001, now + n.start);
-        gain.gain.exponentialRampToValueAtTime(0.28, now + n.start + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + n.start);
-        osc.stop(now + n.start + n.dur + 0.05);
-      });
-
-      setTimeout(resolve, 1150);
-    } catch(e) {
-      console.warn("Chime error:", e);
-      resolve();
-    }
-  });
-}
-
-// 2. SUARA ANNOUNCER CEWEK BANDARA (Web Speech API)
-function getFemaleIndonesianVoice() {
-  if (!("speechSynthesis" in window)) return null;
-  const voices = window.speechSynthesis.getVoices() || [];
-  if (voices.length === 0) return null;
-
-  // Filter suara bahasa Indonesia
-  const idVoices = voices.filter(v => (v.lang || "").toLowerCase().replace("_", "-").includes("id"));
-  
-  // Prioritas suara announcer wanita Indonesia yang jernih, natural, dan formal (Edge / Google TTS)
-  const announcerKeywords = ["gadis", "siti", "ayu", "wulan", "natural", "female", "wanita", "perempuan", "google"];
-  for (const kw of announcerKeywords) {
-    const found = idVoices.find(v => (v.name || "").toLowerCase().includes(kw));
-    if (found) return found;
-  }
-  if (idVoices.length > 0) return idVoices[0];
-
-  // Prioritas internasional jika ID tidak tersedia
-  for (const kw of ["natural", "female", "jenny", "aria", "samantha", "zira"]) {
-    const found = voices.find(v => (v.name || "").toLowerCase().includes(kw));
-    if (found) return found;
-  }
-
-  return voices[0];
-}
-
-function speakFemaleVoice(text) {
-  return new Promise(resolve => {
-    if (!audioEnabled || !("speechSynthesis" in window)) return resolve();
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "id-ID";
-      const voice = getFemaleIndonesianVoice();
-      if (voice) utter.voice = voice;
-
-      // Karakter suara announcer bandara cewek: profesional, ramah, artikulasi jelas & tegas
-      // pitch: 1.05 (suara wanita dewasa yang wibawa, tenang, dan jernih)
-      // rate: 0.90 (tempo pengumuman bandara standar, tidak terlalu lambat dan tidak terburu-buru)
-      // volume: 1.0
-      utter.pitch = 1.05;
-      utter.rate = 0.90;
-      utter.volume = 1.0;
-
-      let finished = false;
-      const done = () => {
-        if (!finished) {
-          finished = true;
-          resolve();
-        }
-      };
-
-      utter.onend = done;
-      utter.onerror = done;
-      setTimeout(done, 14000); // Batas aman jika event onend browser tidak tertrigger
-
-      window.speechSynthesis.speak(utter);
-    } catch(e) {
-      console.warn("TTS error:", e);
-      resolve();
-    }
-  });
-}
-
-// 3. ANNOUNCE QUEUE (Mencegah suara bertabrakan jika ada beberapa update bersamaan)
-const announceQueue = [];
-let isAnnouncing = false;
-
-function enqueueAnnouncement(item) {
-  if (!audioEnabled) return;
-  announceQueue.push(item);
-  processAnnounceQueue();
-}
-
-async function processAnnounceQueue() {
-  if (isAnnouncing || announceQueue.length === 0) return;
-  isAnnouncing = true;
-  const item = announceQueue.shift();
-  try {
-    // 1. Alunan nada melodi pembuka (chime)
-    await playChimeMelody();
-    // 2. Jeda hening 150ms
-    await new Promise(r => setTimeout(r, 150));
-    // 3. Suara cewek mengumumkan panggilan
-    await speakFemaleVoice(item.text);
-  } catch(e) {
-    console.warn(e);
-  } finally {
-    isAnnouncing = false;
-    // Jeda 600ms sebelum pengumuman berikutnya jika ada
-    if (announceQueue.length > 0) {
-      setTimeout(processAnnounceQueue, 600);
-    }
-  }
-}
-
-// 4. FORMAT PENGUCAPAN SUARA (Mengeja nomor antrian & plat motor agar terdengar jelas)
-function digitWord(d) {
-  const words = {
-    '0': 'kosong', '1': 'satu', '2': 'dua', '3': 'tiga', '4': 'empat',
-    '5': 'lima', '6': 'enam', '7': 'tujuh', '8': 'delapan', '9': 'sembilan'
-  };
-  return words[d] || d;
-}
-
-function formatQueueForSpeech(no) {
-  if (!no) return "";
-  const raw = String(no).trim().toUpperCase();
-  const res = [];
-  for (const ch of raw) {
-    if (ch === '0') res.push('kosong');
-    else if (ch >= '1' && ch <= '9') res.push(digitWord(ch));
-    else if (ch >= 'A' && ch <= 'Z') res.push(ch);
-  }
-  return res.join(" ");
-}
-
-function formatPlateForSpeech(plat) {
-  if (!plat) return "";
-  const raw = String(plat).trim().toUpperCase();
-  const parts = raw.split(/\s+/);
-  return parts.map(part => {
-    if (/^\d+$/.test(part)) {
-      return part.split("").map(digitWord).join(" ");
-    } else {
-      return part.split("").join(" ");
-    }
-  }).join(", ");
-}
-
-function formatStallForSpeech(stall) {
-  if (!stall) return "Stall satu";
-  const raw = String(stall).trim();
-  return raw.replace(/(\d+)/g, (m, n) => {
-    return " " + n.split("").map(digitWord).join(" ");
-  });
-}
-
-// 5. DETEKSI STATUS & ISOLASI CABANG KETAT (HANYA CABANG SAMA YANG BUNYI!)
-let prevRecordsState = new Map();
-let isFirstInit = true;
-const announcedKeys = new Map();
-
-function isWorkingStatus(st) {
-  return st === "Dikerjakan" || st === "Create SCL";
-}
-
-function isDoneStatus(st) {
-  return st === "Selesai" || st === "Invoice";
-}
-
-function announceStatus(r, actionType) {
-  // ATURAN MUTLAK: Cabang SA harus SAMA dengan Cabang TV ini!
-  const rSite = (r.site || "").toUpperCase();
-  const tvSite = (activeSite || "").toUpperCase();
-  if (rSite && tvSite && rSite !== tvSite) {
-    // Cabang berbeda: TV cabang ini TETAP DIAM (TIDAK BUNYI)!
-    return;
-  }
-
-  const dedupeKey = `${r.id}_${actionType}`;
-  const now = Date.now();
-  if (announcedKeys.has(dedupeKey) && (now - announcedKeys.get(dedupeKey) < 45000)) {
-    return; // Sudah diumumkan dalam 45 detik terakhir
-  }
-  announcedKeys.set(dedupeKey, now);
-
-  const speechNo = formatQueueForSpeech(r.no_antrian);
-  const speechPlat = formatPlateForSpeech(r.plat);
-  const speechStall = formatStallForSpeech(r.stall || "Stall 1");
-
-  let text = "";
-  if (actionType === "scl") {
-    // SA Klik "Create SCL" -> Masuk ke Stall (Gaya Announcer Bandara)
-    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Dipersilakan menuju ke ${speechStall}... Terima kasih...`;
-  } else if (actionType === "invoice") {
-    // SA Klik "Invoice" -> Servis Selesai Menuju Kasir (Gaya Announcer Bandara)
-    text = `Perhatian... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Servis telah selesai, dipersilakan menuju ke bagian kasir... Terima kasih...`;
-  }
-
-  if (text) {
-    enqueueAnnouncement({ text, type: actionType, record: r });
-  }
-}
-
-function checkStatusTransitions(curRecs) {
-  const t = today();
-  // Filter HANYA untuk antrian cabang TV aktif hari ini
-  const relevantRecs = (curRecs || []).filter(r => 
-    (!r.site || r.site.toUpperCase() === activeSite.toUpperCase()) &&
-    r.tanggal === t
-  );
-
-  // Jika pertama kali halaman TV dimuat/refresh:
-  // Rekam semua data status yang ada ke memori tanpa membunyikan suara
-  if (isFirstInit) {
-    relevantRecs.forEach(r => {
-      prevRecordsState.set(r.id, { status: r.status, stall: r.stall, plat: r.plat, no_antrian: r.no_antrian });
-    });
-    isFirstInit = false;
-    return;
-  }
-
-  relevantRecs.forEach(r => {
-    const prev = prevRecordsState.get(r.id);
-    const curStatus = r.status;
-
-    if (!prev) {
-      // Record baru yang tiba-tiba muncul saat TV sedang beroperasi
-      if (isWorkingStatus(curStatus)) {
-        announceStatus(r, "scl");
-      } else if (isDoneStatus(curStatus)) {
-        announceStatus(r, "invoice");
-      }
-    } else {
-      // 1. SA klik "Create SCL" / Mulai Dikerjakan di Stall
-      if (!isWorkingStatus(prev.status) && isWorkingStatus(curStatus)) {
-        announceStatus(r, "scl");
-      }
-      // 2. SA klik "Invoice" / Selesai Servis
-      else if (!isDoneStatus(prev.status) && isDoneStatus(curStatus)) {
-        announceStatus(r, "invoice");
-      }
-    }
-
-    // Perbarui memori status
-    prevRecordsState.set(r.id, { status: curStatus, stall: r.stall, plat: r.plat, no_antrian: r.no_antrian });
-  });
-}
-
-// Tombol uji coba suara oleh teknisi/SA di layar TV
-function testAudioAnnouncement() {
-  unlockAudio();
-  const demoRec = {
-    site: activeSite,
-    no_antrian: "A001",
-    plat: "B 1234 XYZ",
-    stall: "Stall 1"
-  };
-  const speechNo = formatQueueForSpeech(demoRec.no_antrian);
-  const speechPlat = formatPlateForSpeech(demoRec.plat);
-  const speechStall = formatStallForSpeech(demoRec.stall);
-  const text = `Perhatian... Uji coba pengumuman suara TV cabang ${activeSite}... Panggilan untuk nomor antrian, ${speechNo}... Dengan nomor plat, ${speechPlat}... Dipersilakan menuju ke ${speechStall}... Terima kasih...`;
-  enqueueAnnouncement({ text, type: "test" });
-}
-
-function toggleAudio() {
-  audioEnabled = !audioEnabled;
-  $("#btnAudio").textContent = audioEnabled ? "🔊 Suara" : "🔇 Bisu";
-  $("#btnAudio").style.opacity = audioEnabled ? "1" : "0.6";
 }
 
 function toggleFullscreen() {
@@ -1127,16 +827,14 @@ try {
       if (!msg || msg.type !== "status_change") return;
       // FILTER KETAT CABANG: Hanya jika cabang sama persis dengan TV ini!
       if ((msg.site || "").toUpperCase() !== (activeSite || "").toUpperCase()) return;
-
-      if (isWorkingStatus(msg.status)) {
-        announceStatus(msg, "scl");
-      } else if (isDoneStatus(msg.status)) {
-        announceStatus(msg, "invoice");
-      }
       // Update data di memori TV secara instan
       const rec = records.find(x => x.id === msg.id);
       if (rec) {
         rec.status = msg.status;
+        if (msg.stall) rec.stall = msg.stall;
+        if (msg.tanggal) rec.tanggal = msg.tanggal;
+        if (msg.mulai) rec.mulai = msg.mulai;
+        if (msg.selesai !== undefined) rec.selesai = msg.selesai;
         if (msg.status === "FBB" && !rec.selesai) rec.selesai = new Date().toISOString();
         if ((msg.status === "Selesai" || msg.status === "Invoice") && !rec.selesai) rec.selesai = new Date().toISOString();
         try { localStorage.setItem("sq_recs", JSON.stringify(records)); } catch(_) {}
@@ -1155,7 +853,6 @@ window.addEventListener("storage", ev => {
       if (Array.isArray(updated)) {
         records = updated;
         render();
-        checkStatusTransitions(records);
       }
     } catch(e) {}
   }
@@ -1187,7 +884,6 @@ function applyMonitoringData(data) {
 
   updateSiteBadgeUI();
   render();
-  checkStatusTransitions(records);
 }
 
 /* ================= AMBIL DATA GOOGLE SHEETS (JSONP) ================= */
@@ -1258,7 +954,7 @@ function render() {
     r.tanggal === t
   );
 
-  // 1. DAFTAR STALL DINAMIS CABANG INI
+  // 1. DAFTAR STALL DINAMIS CABANG INI (HANYA DATA HARI INI agar data lama spt Reguler 1 tgl lama tidak muncul)
   const siteKey = (activeSite || "").toUpperCase();
   const curStallCount = (siteStalls && siteStalls[siteKey] && parseInt(siteStalls[siteKey], 10) > 0)
     ? parseInt(siteStalls[siteKey], 10)
@@ -1332,9 +1028,60 @@ function render() {
         <div class="q-no">${esc(r.no_antrian)}</div>
         <div class="seq">Urutan ke-${i + 1}</div>
         <div class="veh">${esc(maskPlate(r.plat))}</div>
-        <div class="dur live-timer" data-start="${r.checkin}">Tunggu: ${dur(mins(r.checkin))}</div>
+        <div class="dur live-timer" data-start="${r.checkin || r.dibuat || ''}">Tunggu: ${dur(mins(r.checkin || r.dibuat))}</div>
       </div>
     `).join("");
+  }
+
+  // 2.5 DAFTAR WIP (WORK IN PROGRESS)
+  const wipRecs = records.filter(r =>
+    (!r.site || r.site.toUpperCase() === activeSite.toUpperCase()) &&
+    r.status === "WIP"
+  ).sort((a, b) => (b.mulai || b.dibuat || b.tanggal || "").localeCompare(a.mulai || a.dibuat || a.tanggal || "") || (a.no_antrian || "").localeCompare(b.no_antrian || ""));
+
+  const countWipEl = $("#countWip");
+  if (countWipEl) countWipEl.textContent = wipRecs.length + " Unit";
+
+  const wipItemHtml = r => `
+    <div class="wip-item">
+      <div class="card-left">
+        <div class="wip-no">${esc(r.no_antrian)}</div>
+        <div class="item-info">
+          <b>${esc(maskPlate(r.plat))} &middot; ${esc(r.model || "")}</b>
+          <span class="sub-name">${esc(r.nama)}${r.hp ? ` &middot; ${esc(r.hp)}` : ""}</span>
+          <span class="sub-desc">${esc(r.layanan || "Service")}${r.stall ? ` &middot; Eks ${esc(r.stall)}` : ""}${r.tanggal && r.tanggal !== today() ? ` &middot; (${fmtD(r.tanggal)})` : ""}</span>
+        </div>
+      </div>
+      <div class="wip-time">
+        <div class="time-main">${r.mulai ? 'Mulai ' + hm(r.mulai) : (r.dibuat ? 'Masuk ' + hm(r.dibuat) : 'WIP')}</div>
+        <span class="time-sub live-ago" data-ago="${r.mulai || r.dibuat || ''}">${(r.mulai || r.dibuat) ? dur(mins(r.mulai || r.dibuat)) + ' lalu' : '-'}</span>
+      </div>
+    </div>
+  `;
+
+  const wipListEl = $("#wipList");
+  if (wipListEl) {
+    if (wipRecs.length === 0) {
+      wipListEl.innerHTML = '<div class="empty-state">Tidak ada unit WIP</div>';
+      wipListEl.dataset.sig = "";
+      if (loopScrollers["wipList"]) {
+        cancelAnimationFrame(loopScrollers["wipList"].rafId);
+        loopScrollers["wipList"] = null;
+      }
+    } else {
+      const wipSig = wipRecs.map(r => r.id + "_" + r.status + "_" + (r.mulai || "") + "_" + (r.stall || "")).join("|");
+      if (wipListEl.dataset.sig !== wipSig) {
+        wipListEl.dataset.sig = wipSig;
+        const itemsHtml = wipRecs.map(wipItemHtml).join("");
+        wipListEl.innerHTML = `
+          <div class="ticker-wrap">
+            <div class="ticker-orig">${itemsHtml}</div>
+            <div class="ticker-clone" style="display:none">${itemsHtml}</div>
+          </div>
+        `;
+        initContinuousLoopScroller("wipList");
+      }
+    }
   }
 
   // 3. DAFTAR FBB (FINISH BELUM DIAMBIL)
@@ -1359,7 +1106,7 @@ function render() {
       </div>
       <div class="fbb-time">
         <div class="time-main">Selesai ${hm(r.selesai)}</div>
-        <span class="time-sub">${r.selesai ? dur(mins(r.selesai)) + ' lalu' : '-'}</span>
+        <span class="time-sub live-ago" data-ago="${r.selesai || ''}">${r.selesai ? dur(mins(r.selesai)) + ' lalu' : '-'}</span>
       </div>
     </div>
   `;
@@ -1409,7 +1156,7 @@ function render() {
       </div>
       <div class="done-time">
         <div class="time-main">Invoice ${hm(r.selesai)}</div>
-        <span class="time-sub">${r.selesai ? dur(mins(r.selesai)) + ' lalu' : '-'}</span>
+        <span class="time-sub live-ago" data-ago="${r.selesai || ''}">${r.selesai ? dur(mins(r.selesai)) + ' lalu' : '-'}</span>
       </div>
     </div>
   `;
@@ -1524,6 +1271,12 @@ function tick() {
       const isWait = el.classList.contains("dur");
       const d = dur(mins(s));
       el.textContent = isWait ? "Tunggu: " + d : d;
+    }
+  });
+  document.querySelectorAll(".live-ago[data-ago]").forEach(el => {
+    const s = el.dataset.ago;
+    if (s) {
+      el.textContent = dur(mins(s)) + " lalu";
     }
   });
 }
